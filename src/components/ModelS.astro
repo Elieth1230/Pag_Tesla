@@ -1,0 +1,162 @@
+---
+import Section from "./Section.astro";
+---
+
+<Section
+  title="Model S"
+  subtitle="Programe una consulta virtual"
+  color="black"
+  id="model-s"
+>
+  <div slot="footer" class="gap-x-6 flex mx-auto">
+    <a
+      class="border-[3px] border-gray-600 bg-gray-600 text-sm rounded font-medium text-white px-12 py-2 inline-block transition-colors hover:border-gray-500 hover:bg-gray-500"
+      href="#"
+    >
+      Pedido personalizado</a
+    >
+    <a
+      class="bg-white text-sm rounded font-medium px-12 py-2 transition-colors hover:bg-black hover:text-white inline-flex justify-center items-center text-black"
+      href="#"
+    >
+      Saber más</a
+    >
+  </div>
+
+  <img
+    slot="background"
+    alt="Model S"
+    class="h-full w-full object-cover object-center"
+    src="model-s.avif"
+    id="bg-image-models"
+  />
+  </Section>
+  <script is:inline>
+  const gsapScriptS = document.createElement('script');
+  gsapScriptS.src = 'https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js';
+
+  const scrollTriggerScriptS = document.createElement('script');
+  scrollTriggerScriptS.src = 'https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js';
+
+  function isEdge() {
+    return navigator.userAgent.indexOf("Edge") > -1 || navigator.userAgent.indexOf("Edg") > -1;
+  }
+
+  gsapScriptS.onload = () => {
+    scrollTriggerScriptS.onload = () => {
+      window.gsap.registerPlugin(window.ScrollTrigger);
+
+      function animateModelSOnScroll({ img, title, subtitle, btns }) {
+        if (img) {
+          img.style.opacity = '1';
+          window.gsap.from(img, {
+            opacity: 0,
+            scale: 1.1,
+            duration: 2.2,
+            delay: 0.4,
+            ease: 'power2.out',
+            immediateRender: false,
+            scrollTrigger: {
+              trigger: img,
+              start: 'top 85%',
+              toggleActions: 'play reverse play reverse'
+            }
+          });
+          img.src = isEdge() ? "model-s.webp" : "model-s.avif";
+        }
+        if (title) {
+          title.style.opacity = '1';
+          window.gsap.from(title, {
+            opacity: 0,
+            y: -40,
+            duration: 2.2,
+            delay: 0.6,
+            ease: 'power2.out',
+            immediateRender: false,
+            scrollTrigger: {
+              trigger: title,
+              start: 'top 90%',
+              toggleActions: 'play reverse play reverse'
+            }
+          });
+        }
+        if (subtitle) {
+          subtitle.style.opacity = '1';
+          window.gsap.from(subtitle, {
+            opacity: 0,
+            y: 40,
+            duration: 2.2,
+            delay: 0.8,
+            ease: 'power2.out',
+            immediateRender: false,
+            scrollTrigger: {
+              trigger: subtitle,
+              start: 'top 90%',
+              toggleActions: 'play reverse play reverse'
+            }
+          });
+        }
+        if (btns && btns.length) {
+          btns.forEach((btn, i) => {
+            btn.style.opacity = '1';
+            window.gsap.from(btn, {
+              opacity: 0,
+              scale: 0.8,
+              duration: 2.2,
+              delay: 1.0 + i * 0.3,
+              ease: 'power2.out',
+              immediateRender: false,
+              scrollTrigger: {
+                trigger: btn,
+                start: 'top 95%',
+                toggleActions: 'play reverse play reverse'
+              }
+            });
+          });
+        }
+      }
+
+      function runAnimation() {
+        const section = document.getElementById("model-s");
+        const img = document.getElementById("bg-image-models");
+        const title = section?.querySelector("h2");
+        const subtitle = section?.querySelector("p");
+        const btns = section?.querySelectorAll("a");
+        animateModelSOnScroll({ img, title, subtitle, btns });
+      }
+      window.addEventListener("DOMContentLoaded", runAnimation);
+      window.addEventListener("pageshow", runAnimation);
+      window.addEventListener('hashchange', () => {
+        setTimeout(() => {
+          const section = document.getElementById("model-s");
+          if (section && section.getBoundingClientRect().top < window.innerHeight) {
+            if (window.ScrollTrigger && window.ScrollTrigger.getAll) {
+              window.ScrollTrigger.getAll().forEach(trigger => {
+                if (trigger.vars.trigger === section || section.contains(trigger.vars.trigger)) {
+                  trigger.kill();
+                }
+              });
+            }
+            const img = document.getElementById("bg-image-models");
+            const title = section?.querySelector("h2");
+            const subtitle = section?.querySelector("p");
+            const btns = section?.querySelectorAll("a");
+            if (img) img.style.opacity = '0';
+            if (title) title.style.opacity = '0';
+            if (subtitle) subtitle.style.opacity = '0';
+            if (btns && btns.length) btns.forEach(btn => btn.style.opacity = '0');
+            runAnimation();
+          }
+        }, 50);
+      });
+      window.addEventListener('scroll', () => {
+        const section = document.getElementById("model-s");
+        if (section && section.getBoundingClientRect().top < window.innerHeight) {
+          runAnimation();
+        }
+      });
+    };
+    document.head.appendChild(scrollTriggerScriptS);
+  };
+    document.head.appendChild(gsapScriptS);
+  </script>

@@ -1,0 +1,173 @@
+---
+import Section from "./Section.astro"
+---
+
+<Section
+  title="Accesorios"
+  subtitle=""
+  color="black"
+  id="accesorios"
+  showFooterContent="true"
+>
+  <div slot="footer" class="gap-x-6 flex mx-auto">
+    <a
+      class="border-[3px] border-black bg-black text-sm rounded font-medium text-white px-12 py-2 inline-block transition-colors duration-300 hover:border-gray-800 hover:bg-gray-800"
+      href="#"
+    >
+      Comprar ahora</a>
+    <!-- <a
+      class="bg-white text-sm rounded font-medium px-12 py-2 transition-colors hover:bg-black hover:text-white inline-flex justify-center items-center text-black"
+      href="#"
+    >
+      Saber más</a> -->
+  </div>
+
+  <img
+    slot="background"
+    alt="Accesorios"
+    class="h-full w-full object-cover object-center"
+    src="accessories.avif"
+    id="bg-image-accessories"
+  />
+</Section>
+<script is:inline>
+const gsapScriptAccessories = document.createElement('script');
+gsapScriptAccessories.src = 'https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js';
+
+const scrollTriggerScriptAccessories = document.createElement('script');
+scrollTriggerScriptAccessories.src = 'https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js';
+
+gsapScriptAccessories.onload = () => {
+  scrollTriggerScriptAccessories.onload = () => {
+    window.gsap.registerPlugin(window.ScrollTrigger);
+
+    function animateAccessoriesOnScroll({ img, title, btns }) {
+      if (img) {
+        img.style.opacity = '1';
+        window.gsap.from(img, {
+          opacity: 0,
+          scale: 1.1,
+          duration: 2.2,
+          delay: 0.4,
+          ease: 'power2.out',
+          immediateRender: false,
+          scrollTrigger: {
+            trigger: img,
+            start: 'top 85%',
+            toggleActions: 'play reverse play reverse'
+          }
+        });
+      }
+      if (title) {
+        title.style.opacity = '1';
+        window.gsap.from(title, {
+          opacity: 0,
+          y: -40,
+          duration: 2.2,
+          delay: 0.6,
+          ease: 'power2.out',
+          immediateRender: false,
+          scrollTrigger: {
+            trigger: title,
+            start: 'top 90%',
+            toggleActions: 'play reverse play reverse'
+          }
+        });
+      }
+      if (btns && btns.length) {
+        btns.forEach((btn, i) => {
+          btn.style.opacity = '1';
+          window.gsap.from(btn, {
+            opacity: 0,
+            scale: 0.8,
+            duration: 2.2,
+            delay: 0.8 + i * 0.3,
+            ease: 'power2.out',
+            immediateRender: false,
+            scrollTrigger: {
+              trigger: btn,
+              start: 'top 95%',
+              toggleActions: 'play reverse play reverse'
+            }
+          });
+        });
+      }
+    }
+
+    function runAnimation() {
+      const section = document.getElementById("accesorios");
+      const img = document.getElementById("bg-image-accessories");
+      const title = section?.querySelector("h2");
+      const btns = section?.querySelectorAll("a");
+      animateAccessoriesOnScroll({ img, title, btns });
+    }
+
+    window.addEventListener("DOMContentLoaded", runAnimation);
+    window.addEventListener("pageshow", runAnimation);
+    window.addEventListener('hashchange', () => {
+      setTimeout(() => {
+        const section = document.getElementById("accesorios");
+        if (section && section.getBoundingClientRect().top < window.innerHeight) {
+          if (window.ScrollTrigger && window.ScrollTrigger.getAll) {
+            window.ScrollTrigger.getAll().forEach(trigger => {
+              if (trigger.vars.trigger === section || section.contains(trigger.vars.trigger)) {
+                trigger.kill();
+              }
+            });
+          }
+          const img = document.getElementById("bg-image-accessories");
+          const title = section?.querySelector("h2");
+          const btns = section?.querySelectorAll("a");
+          if (img) img.style.opacity = '0';
+          if (title) title.style.opacity = '0';
+          if (btns && btns.length) btns.forEach(btn => btn.style.opacity = '0');
+          runAnimation();
+        }
+      }, 50);
+    });
+    window.addEventListener('scroll', () => {
+      const section = document.getElementById("accesorios");
+      if (section && section.getBoundingClientRect().top < window.innerHeight) {
+        runAnimation();
+      }
+    });
+  };
+  document.head.appendChild(scrollTriggerScriptAccessories);
+};
+document.head.appendChild(gsapScriptAccessories);
+</script>
+---
+import Section from "./Section.astro"
+---
+
+<Section
+  title="Accesorios"
+  subtitle=""
+  color="black"
+  id="accesorios"
+  showFooterContent="true"
+>
+  <div slot="footer" class="gap-x-6 flex mx-auto">
+    <a
+      class="border-[3px] border-black bg-black text-sm rounded font-medium text-white px-12 py-2 inline-block transition-colors duration-300 hover:border-gray-800 hover:bg-gray-800"
+      href="#"
+    >
+      Comprar ahora</a
+    >
+    <!-- <a
+      class="bg-white text-sm rounded font-medium px-12 py-2 transition-colors hover:bg-black hover:text-white inline-flex justify-center items-center text-black"
+      href="#"
+    >
+      Saber más</a
+    > -->
+  </div>
+
+  <img
+    slot="background"
+    alt="Accesorios"
+    class="h-full w-full object-cover object-center"
+    src="accessories.avif"
+    id="bg-image-accessories"
+  />
+</Section>
+
