@@ -30,6 +30,7 @@ import Section from "./Section.astro"
     src="model-x.avif"
     id="bg-image-modelx"
   />
+
   </Section>
   <script is:inline>
   const gsapScriptX = document.createElement('script');
@@ -161,3 +162,29 @@ import Section from "./Section.astro"
   };
     document.head.appendChild(gsapScriptX);
   </script>
+
+</Section>
+
+<script>
+  function isEdge() {
+    if (
+      navigator.userAgent.indexOf("Edge") > -1 ||
+      navigator.userAgent.indexOf("Edg") > -1
+    ) {
+      return true
+    } else {
+      return false
+    }
+  }
+
+  let imageElement = document.querySelector(
+    "#bg-image-modelx"
+  ) as HTMLImageElement
+
+  if (isEdge()) {
+    imageElement.src = "model-x.webp"
+  } else {
+    imageElement.src = "model-x.avif"
+  }
+</script>
+

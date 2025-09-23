@@ -1,4 +1,5 @@
 {
+<<<<<<< HEAD
   "compilerOptions": {
     "target": "ESNext",
     "module": "ESNext",
@@ -17,4 +18,7 @@
   },
   "include": ["src", "env.d.ts"],
   "exclude": ["node_modules"]
+=======
+  "extends": "astro/tsconfigs/base"
+>>>>>>> e49b4abff6f3b4d62893be000728c1f57e2297a4
 }
