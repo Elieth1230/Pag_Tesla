@@ -1,6 +1,146 @@
 ---
 import Section from "./Section.astro"
+
 ---
+
+<script is:inline>
+// --- Animación Model 3 con comentarios personalizados ---
+
+// Esta función detecta si el navegador es Edge para elegir el formato de imagen correcto
+function isEdge() {
+  return navigator.userAgent.indexOf("Edge") > -1 || navigator.userAgent.indexOf("Edg") > -1;
+}
+
+// Carga GSAP y ScrollTrigger solo si no están presentes y ejecuta el callback cuando todo está listo
+function loadGSAPandScrollTrigger(callback) {
+  function ready() {
+    if (window.gsap && window.ScrollTrigger) {
+      window.gsap.registerPlugin(window.ScrollTrigger);
+      callback();
+    }
+  }
+  if (!window.gsap) {
+    const gsapScript = document.createElement('script');
+    gsapScript.src = 'https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js';
+    gsapScript.onload = () => {
+      if (!window.ScrollTrigger) {
+        const scrollTriggerScript = document.createElement('script');
+        scrollTriggerScript.src = 'https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js';
+        scrollTriggerScript.onload = ready;
+        document.head.appendChild(scrollTriggerScript);
+      } else {
+        ready();
+      }
+    };
+    document.head.appendChild(gsapScript);
+  } else if (!window.ScrollTrigger) {
+    const scrollTriggerScript = document.createElement('script');
+    scrollTriggerScript.src = 'https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js';
+    scrollTriggerScript.onload = ready;
+    document.head.appendChild(scrollTriggerScript);
+  } else {
+    ready();
+  }
+}
+
+// Animación personalizada para Model 3: zoom + rotación para la imagen, y animaciones verticales para los textos
+function animateModelThreeOnScroll({ img, title, subtitle, btns }) {
+  // Busco el contenedor principal de scroll (por si no es el body)
+  const mainScroller = document.querySelector('main.w-full');
+  // Si existe, lo paso como opción a ScrollTrigger
+  const scrollerOption = mainScroller ? { scroller: mainScroller } : {};
+
+  // Imagen: animación de zoom in y rotación
+  if (img) {
+    img.style.opacity = '1';
+    window.gsap.from(img, {
+      opacity: 0,
+      scale: 0.7,
+      rotate: 20,
+      duration: 1.7,
+      ease: 'expo.out',
+      immediateRender: false,
+      scrollTrigger: {
+        trigger: img,
+        start: 'top 85%',
+        toggleActions: 'restart none restart none',
+        ...scrollerOption
+      }
+    });
+    // Cambio el formato de imagen si es Edge
+    img.src = isEdge() ? "model-3.webp" : "model-3.avif";
+  }
+  // Título: animación de fade in y desplazamiento vertical
+  if (title) {
+    title.style.opacity = '1';
+    window.gsap.from(title, {
+      opacity: 0,
+      y: 60,
+      duration: 1.2,
+      delay: 0.2,
+      ease: 'expo.out',
+      immediateRender: false,
+      scrollTrigger: {
+        trigger: title,
+        start: 'top 90%',
+        toggleActions: 'restart none restart none',
+        ...scrollerOption
+      }
+    });
+  }
+  // Subtítulo: animación de fade in y desplazamiento vertical
+  if (subtitle) {
+    subtitle.style.opacity = '1';
+    window.gsap.from(subtitle, {
+      opacity: 0,
+      y: 60,
+      duration: 1.1,
+      delay: 0.4,
+      ease: 'expo.out',
+      immediateRender: false,
+      scrollTrigger: {
+        trigger: subtitle,
+        start: 'top 90%',
+        toggleActions: 'restart none restart none',
+        ...scrollerOption
+      }
+    });
+  }
+  // Botones: fade in y desplazamiento vertical, uno tras otro
+  if (btns && btns.length) {
+    btns.forEach((btn, i) => {
+      btn.style.opacity = '1';
+      window.gsap.from(btn, {
+        opacity: 0,
+        y: 40,
+        duration: 1.1,
+        delay: 0.6 + i * 0.2,
+        ease: 'expo.out',
+        immediateRender: false,
+        scrollTrigger: {
+          trigger: btn,
+          start: 'top 95%',
+          toggleActions: 'restart none restart none',
+          ...scrollerOption
+        }
+      });
+    });
+  }
+}
+
+// Ejecuta la animación cuando GSAP+ScrollTrigger estén listos
+function runAnimationThree() {
+  const section = document.getElementById("model-3");
+  const img = document.getElementById("bg-image-model3");
+  const title = section?.querySelector("h2");
+  const subtitle = section?.querySelector("p");
+  const btns = section?.querySelectorAll("a");
+  animateModelThreeOnScroll({ img, title, subtitle, btns });
+}
+
+// Llama a la función de carga robusta y ejecuta la animación
+loadGSAPandScrollTrigger(runAnimationThree);
+ </script>
 
 <Section
   title="Model 3"
@@ -31,155 +171,9 @@ import Section from "./Section.astro"
     id="bg-image-model3"
   />
 
-  </Section>
- <script is:inline>
-
-const gsapScript = document.createElement('script');
-gsapScript.src = 'https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js';
-
-const scrollTriggerScript = document.createElement('script');
-scrollTriggerScript.src = 'https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js';
-
-function isEdge() {
-  return navigator.userAgent.indexOf("Edge") > -1 || navigator.userAgent.indexOf("Edg") > -1;
-}
-
-gsapScript.onload = () => {
-  scrollTriggerScript.onload = () => {
-    window.gsap.registerPlugin(window.ScrollTrigger);
-
-    function animateModelThreeOnScroll({ img, title, subtitle, btns }) {
-      if (img) {
-        img.style.opacity = '1';
-        window.gsap.from(img, {
-          opacity: 0,
-          scale: 1.1,
-          duration: 2.2,
-          delay: 0.4,
-          ease: 'power2.out',
-          immediateRender: false,
-          scrollTrigger: {
-            trigger: img,
-            start: 'top 85%',
-            toggleActions: 'play reverse play reverse'
-          }
-        });
-        img.src = isEdge() ? "model-3.webp" : "model-3.avif";
-      }
-      if (title) {
-        title.style.opacity = '1';
-        window.gsap.from(title, {
-          opacity: 0,
-          y: -40,
-          duration: 2.2,
-          delay: 0.6,
-          ease: 'power2.out',
-          immediateRender: false,
-          scrollTrigger: {
-            trigger: title,
-            start: 'top 90%',
-            toggleActions: 'play reverse play reverse'
-          }
-        });
-      }
-      if (subtitle) {
-        subtitle.style.opacity = '1';
-        window.gsap.from(subtitle, {
-          opacity: 0,
-          y: 40,
-          duration: 2.2,
-          delay: 0.8,
-          ease: 'power2.out',
-          immediateRender: false,
-          scrollTrigger: {
-            trigger: subtitle,
-            start: 'top 90%',
-            toggleActions: 'play reverse play reverse'
-          }
-        });
-      }
-      if (btns && btns.length) {
-        btns.forEach((btn, i) => {
-          btn.style.opacity = '1';
-          window.gsap.from(btn, {
-            opacity: 0,
-            scale: 0.8,
-            duration: 2.2,
-            delay: 1.0 + i * 0.3,
-            ease: 'power2.out',
-            immediateRender: false,
-            scrollTrigger: {
-              trigger: btn,
-              start: 'top 95%',
-              toggleActions: 'play reverse play reverse'
-            }
-          });
-        });
-      }
-    }
-
-    function runAnimation() {
-      const section = document.getElementById("model-3");
-  const img = document.querySelector("#bg-image-model3");
-      const title = section?.querySelector("h2");
-      const subtitle = section?.querySelector("p");
-      const btns = section?.querySelectorAll("a");
-      animateModelThreeOnScroll({ img, title, subtitle, btns });
-    }
-    window.addEventListener("DOMContentLoaded", runAnimation);
-    window.addEventListener("pageshow", runAnimation);
-    // Reinicia animaciones al navegar por el menú
-    window.addEventListener('hashchange', () => {
-      const section = document.getElementById("model-3");
-      if (section && section.getBoundingClientRect().top < window.innerHeight) {
-        // Elimina triggers previos
-        if (window.ScrollTrigger && window.ScrollTrigger.getAll) {
-          window.ScrollTrigger.getAll().forEach(trigger => trigger.kill());
-        }
-        // Resetea estilos
-        const img = document.querySelector("#bg-image-model3");
-        const title = section?.querySelector("h2");
-        const subtitle = section?.querySelector("p");
-        const btns = section?.querySelectorAll("a");
-        if (img) img.style.opacity = '';
-        if (title) title.style.opacity = '';
-        if (subtitle) subtitle.style.opacity = '';
-        if (btns && btns.length) btns.forEach(btn => btn.style.opacity = '');
-        // Vuelve a animar
-        runAnimation();
-      }
-    });
-  };
-  document.head.appendChild(scrollTriggerScript);
-};
-document.head.appendChild(gsapScript);
-</script>si
 
 
 
 
-</Section>
 
-<script>
-  function isEdge() {
-    if (
-      navigator.userAgent.indexOf("Edge") > -1 ||
-      navigator.userAgent.indexOf("Edg") > -1
-    ) {
-      return true
-    } else {
-      return false
-    }
-  }
-
-  let imageElement = document.querySelector(
-    "#bg-image-model3"
-  ) as HTMLImageElement
-
-  if (isEdge()) {
-    imageElement.src = "model-3.webp"
-  } else {
-    imageElement.src = "model-3.avif"
-  }
-</script>
 

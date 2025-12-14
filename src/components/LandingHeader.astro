@@ -79,9 +79,20 @@ import Logo from "./Logo.astro"
 
   closeBtn.addEventListener('click',toggleDropdownMenu)
 
+
   menuItems.forEach(Item => {
-    Item.addEventListener('click',toggleDropdownMenu);
-});
+    Item.addEventListener('click', (e) => {
+      e.preventDefault();
+      toggleDropdownMenu();
+      const href = Item.getAttribute('href');
+      if (href && href.startsWith('#')) {
+        const target = document.querySelector(href);
+        if (target) {
+          target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      }
+    });
+  });
 
 
 

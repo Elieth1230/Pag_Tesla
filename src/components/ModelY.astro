@@ -2,6 +2,7 @@
 import Section from "./Section.astro"
 ---
 
+
 <Section
   title="Model Y"
   subtitle="Concertar una prueba de conducción"
@@ -22,11 +23,10 @@ import Section from "./Section.astro"
       Pedido personalizado</a
     >
   </div>
-
   <img
     slot="background"
     alt="Model Y"
-    class="h-full w-full object-cover object-center bg-image"
+    class="h-full w-full object-cover object-center"
     src="model-y.avif"
     id="bg-image-modely"
   />
@@ -45,148 +45,144 @@ function isEdge() {
   return navigator.userAgent.indexOf("Edge") > -1 || navigator.userAgent.indexOf("Edg") > -1;
 }
 
-  gsapScriptY.onload = () => {
-    scrollTriggerScriptY.onload = () => {
-    window.gsap.registerPlugin(window.ScrollTrigger);
+  // --- INICIO: Carga robusta de GSAP y ScrollTrigger ---
+  // --- Animación Model Y con comentarios personalizados ---
 
-    function animateModelYOnScroll({ img, title, subtitle, btns }) {
-      if (img) {
-        img.style.opacity = '1';
-        window.gsap.from(img, {
-          opacity: 0,
-          scale: 1.1,
-          duration: 2.2,
-          delay: 0.4,
-          ease: 'power2.out',
+  // Esta función detecta si el navegador es Edge para elegir el formato de imagen correcto
+  function isEdge() {
+    return navigator.userAgent.indexOf("Edge") > -1 || navigator.userAgent.indexOf("Edg") > -1;
+  }
+
+  // Carga GSAP y ScrollTrigger solo si no están presentes y ejecuta el callback cuando todo está listo
+  function loadGSAPandScrollTrigger(callback) {
+    function ready() {
+      if (window.gsap && window.ScrollTrigger) {
+        window.gsap.registerPlugin(window.ScrollTrigger);
+        callback();
+      }
+    }
+    if (!window.gsap) {
+      const gsapScript = document.createElement('script');
+      gsapScript.src = 'https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js';
+      gsapScript.onload = () => {
+        if (!window.ScrollTrigger) {
+          const scrollTriggerScript = document.createElement('script');
+          scrollTriggerScript.src = 'https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js';
+          scrollTriggerScript.onload = ready;
+          document.head.appendChild(scrollTriggerScript);
+        } else {
+          ready();
+        }
+      };
+      document.head.appendChild(gsapScript);
+    } else if (!window.ScrollTrigger) {
+      const scrollTriggerScript = document.createElement('script');
+      scrollTriggerScript.src = 'https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js';
+      scrollTriggerScript.onload = ready;
+      document.head.appendChild(scrollTriggerScript);
+    } else {
+      ready();
+    }
+  }
+
+  // Animación personalizada para Model Y: flip en eje Y para la imagen y fade para los textos
+  function animateModelYOnScroll({ img, title, subtitle, btns }) {
+    // Busco el contenedor principal de scroll (por si no es el body)
+    const mainScroller = document.querySelector('main.w-full');
+    // Si existe, lo paso como opción a ScrollTrigger
+    const scrollerOption = mainScroller ? { scroller: mainScroller } : {};
+
+    // Imagen: animación de flip en eje Y y fade in
+    if (img) {
+      img.style.opacity = '1';
+      window.gsap.fromTo(img,
+        { opacity: 0, rotateY: 90 },
+        {
+          opacity: 1,
+          rotateY: 0,
+          duration: 1.7,
+          ease: 'power3.out',
           immediateRender: false,
           scrollTrigger: {
             trigger: img,
             start: 'top 85%',
-            toggleActions: 'play reverse play reverse'
+            toggleActions: 'restart none restart none',
+            ...scrollerOption
           }
-        });
-        img.src = isEdge() ? "model-y.webp" : "model-y.avif";
-      }
-      if (title) {
-        title.style.opacity = '1';
-        window.gsap.from(title, {
-          opacity: 0,
-          y: -40,
-          duration: 2.2,
-          delay: 0.6,
-          ease: 'power2.out',
-          immediateRender: false,
-          scrollTrigger: {
-            trigger: title,
-            start: 'top 90%',
-            toggleActions: 'play reverse play reverse'
-          }
-        });
-      }
-      if (subtitle) {
-        subtitle.style.opacity = '1';
-        window.gsap.from(subtitle, {
-          opacity: 0,
-          y: 40,
-          duration: 2.2,
-          delay: 0.8,
-          ease: 'power2.out',
-          immediateRender: false,
-          scrollTrigger: {
-            trigger: subtitle,
-            start: 'top 90%',
-            toggleActions: 'play reverse play reverse'
-          }
-        });
-      }
-      if (btns && btns.length) {
-        btns.forEach((btn, i) => {
-          btn.style.opacity = '1';
-          window.gsap.from(btn, {
-            opacity: 0,
-            scale: 0.8,
-            duration: 2.2,
-            delay: 1.0 + i * 0.3,
-            ease: 'power2.out',
-            immediateRender: false,
-            scrollTrigger: {
-              trigger: btn,
-              start: 'top 95%',
-              toggleActions: 'play reverse play reverse'
-            }
-          });
-        });
-      }
-    }
-
-    function runAnimation() {
-      const section = document.getElementById("model-y");
-      const img = document.getElementById("bg-image-modely");
-      const title = section?.querySelector("h2");
-      const subtitle = section?.querySelector("p");
-      const btns = section?.querySelectorAll("a");
-      animateModelYOnScroll({ img, title, subtitle, btns });
-    }
-
-    window.addEventListener("DOMContentLoaded", runAnimation);
-    window.addEventListener("pageshow", runAnimation);
-    window.addEventListener('hashchange', () => {
-      setTimeout(() => {
-        const section = document.getElementById("model-y");
-        if (section && section.getBoundingClientRect().top < window.innerHeight) {
-          if (window.ScrollTrigger && window.ScrollTrigger.getAll) {
-            window.ScrollTrigger.getAll().forEach(trigger => {
-              if (trigger.vars.trigger === section || section.contains(trigger.vars.trigger)) {
-                trigger.kill();
-              }
-            });
-          }
-          const img = document.getElementById("bg-image-modely");
-          const title = section?.querySelector("h2");
-          const subtitle = section?.querySelector("p");
-          const btns = section?.querySelectorAll("a");
-          if (img) img.style.opacity = '0';
-          if (title) title.style.opacity = '0';
-          if (subtitle) subtitle.style.opacity = '0';
-          if (btns && btns.length) btns.forEach(btn => btn.style.opacity = '0');
-          runAnimation();
         }
-      }, 50);
-    });
-    window.addEventListener('scroll', () => {
-      const section = document.getElementById("model-y");
-      if (section && section.getBoundingClientRect().top < window.innerHeight) {
-        runAnimation();
-      }
-    });
-    };
-    document.head.appendChild(scrollTriggerScriptY);
-  };
-  document.head.appendChild(gsapScriptY);
-</script>
-
-
-
-<script>
-  function isEdge() {
-    if (
-      navigator.userAgent.indexOf("Edge") > -1 ||
-      navigator.userAgent.indexOf("Edg") > -1
-    ) {
-      return true
-    } else {
-      return false
+      );
+      // Cambio el formato de imagen si es Edge
+      img.src = isEdge() ? "model-y.webp" : "model-y.avif";
+    }
+    // Título: animación de fade in y desplazamiento vertical
+    if (title) {
+      title.style.opacity = '1';
+      window.gsap.from(title, {
+        opacity: 0,
+        y: 40,
+        duration: 1.2,
+        delay: 0.2,
+        ease: 'power3.out',
+        immediateRender: false,
+        scrollTrigger: {
+          trigger: title,
+          start: 'top 90%',
+          toggleActions: 'restart none restart none',
+          ...scrollerOption
+        }
+      });
+    }
+    // Subtítulo: animación de fade in y desplazamiento vertical
+    if (subtitle) {
+      subtitle.style.opacity = '1';
+      window.gsap.from(subtitle, {
+        opacity: 0,
+        y: 30,
+        duration: 1.1,
+        delay: 0.4,
+        ease: 'power3.out',
+        immediateRender: false,
+        scrollTrigger: {
+          trigger: subtitle,
+          start: 'top 90%',
+          toggleActions: 'restart none restart none',
+          ...scrollerOption
+        }
+      });
+    }
+    // Botones: fade in y desplazamiento vertical, uno tras otro
+    if (btns && btns.length) {
+      btns.forEach((btn, i) => {
+        btn.style.opacity = '1';
+        window.gsap.from(btn, {
+          opacity: 0,
+          y: 20,
+          duration: 1,
+          delay: 0.6 + i * 0.2,
+          ease: 'power3.out',
+          immediateRender: false,
+          scrollTrigger: {
+            trigger: btn,
+            start: 'top 95%',
+            toggleActions: 'restart none restart none',
+            ...scrollerOption
+          }
+        });
+      });
     }
   }
 
-  let imageElement = document.querySelector(
-    "#bg-image-modely"
-  ) as HTMLImageElement
-
-  if (isEdge()) {
-    imageElement.src = "model-y.webp"
-  } else {
-    imageElement.src = "model-y.avif"
+  // Ejecuta la animación cuando GSAP+ScrollTrigger estén listos
+  function runAnimationY() {
+    const section = document.getElementById("model-y");
+    const img = document.getElementById("bg-image-modely");
+    const title = section?.querySelector("h2");
+    const subtitle = section?.querySelector("p");
+    const btns = section?.querySelectorAll("a");
+    animateModelYOnScroll({ img, title, subtitle, btns });
   }
-</script>
+
+  // Llama a la función de carga robusta y ejecuta la animación
+  loadGSAPandScrollTrigger(runAnimationY);
+
 

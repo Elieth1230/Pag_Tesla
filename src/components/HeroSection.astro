@@ -10,19 +10,12 @@ import Section from "./Section.astro"
 >
   <div slot="footer">
     <a
-
       id="hero-btn"
       class="border-[3px] border-white bg-white/5 backdrop-blur-sm text-sm rounded font-medium text-white px-12 py-2 inline-block hover:bg-white hover:text-black transition-colors"
       href="#"
     >
-      Prueba de conducción</a>
-=======
-      class="border-[3px] border-white bg-white/5 backdrop-blur-sm text-sm rounded font-medium text-white px-12 py-2 inline-block hover:bg-white hover:text-black transition-colors"
-      href="#"
-    >
-      Prueba de conducción</a
-    >
-
+      Prueba de conducción
+    </a>
   </div>
 
   <video
@@ -34,63 +27,138 @@ import Section from "./Section.astro"
     src="/video.webm"></video>
 </Section>
 <script is:inline>
-const script = document.createElement('script');
-script.src = 'https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js';
-script.onload = () => {
-  function animateHeroSection({ section, video, title, subtitle, btn }) {
-    if (section) {
-      window.gsap.from(section, {
-        opacity: 0,
-        scale: 1.05,
-        duration: 1.2,
-        ease: 'power2.out',
-      });
-    }
-    if (video) {
-      window.gsap.from(video, {
-        opacity: 0,
-        scale: 1.1,
-        duration: 1.2,
-        delay: 0.2,
-        ease: 'power2.out',
-      });
-    }
-    if (title) {
-      window.gsap.from(title, {
-        opacity: 0,
-        y: -40,
-        duration: 1.2,
-        delay: 0.3,
-        ease: 'power2.out',
-      });
-    }
-    if (subtitle) {
-      window.gsap.from(subtitle, {
-        opacity: 0,
-        y: 40,
-        duration: 1.2,
-        delay: 0.5,
-        ease: 'power2.out',
-      });
-    }
-    if (btn) {
-      window.gsap.from(btn, {
-        opacity: 0,
-        scale: 0.8,
-        duration: 1.2,
-        delay: 0.7,
-        ease: 'power2.out',
-      });
+// --- Animación HeroSection con comentarios personalizados ---
+
+// Carga GSAP y ScrollTrigger solo si no están presentes y ejecuta el callback cuando todo está listo
+function loadGSAPandScrollTrigger(callback) {
+  function ready() {
+    if (window.gsap && window.ScrollTrigger) {
+      window.gsap.registerPlugin(window.ScrollTrigger);
+      callback();
     }
   }
-  window.addEventListener("DOMContentLoaded", () => {
-    const section = document.getElementById("home");
-    const video = section?.querySelector("video");
-    const title = section?.querySelector("h2");
-    const subtitle = section?.querySelector("p");
-    const btn = document.getElementById("hero-btn");
-    animateHeroSection({ section, video, title, subtitle, btn });
-  });
-};
-document.head.appendChild(script);
+  if (!window.gsap) {
+    const gsapScript = document.createElement('script');
+    gsapScript.src = 'https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js';
+    gsapScript.onload = () => {
+      if (!window.ScrollTrigger) {
+        const scrollTriggerScript = document.createElement('script');
+        scrollTriggerScript.src = 'https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js';
+        scrollTriggerScript.onload = ready;
+        document.head.appendChild(scrollTriggerScript);
+      } else {
+        ready();
+      }
+    };
+    document.head.appendChild(gsapScript);
+  } else if (!window.ScrollTrigger) {
+    const scrollTriggerScript = document.createElement('script');
+    scrollTriggerScript.src = 'https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js';
+    scrollTriggerScript.onload = ready;
+    document.head.appendChild(scrollTriggerScript);
+  } else {
+    ready();
+  }
+}
+
+// Animación personalizada para HeroSection: fade y desenfoque para el video, fade y desplazamiento para los textos y botón
+function animateHeroSectionOnScroll({ section, video, title, subtitle, btn }) {
+  // Busco el contenedor principal de scroll (por si no es el body)
+  const mainScroller = document.querySelector('main.w-full');
+  // Si existe, lo paso como opción a ScrollTrigger
+  const scrollerOption = mainScroller ? { scroller: mainScroller } : {};
+
+  // Sección principal: fade in y scale
+  if (section) {
+    window.gsap.from(section, {
+      opacity: 0,
+      scale: 1.05,
+      duration: 1.2,
+      ease: 'power2.out',
+      scrollTrigger: {
+        trigger: section,
+        start: 'top 95%',
+        toggleActions: 'restart none restart none',
+        ...scrollerOption
+      }
+    });
+  }
+  // Video: fade in y scale, para dar efecto de desenfoque a nítido
+  if (video) {
+    window.gsap.from(video, {
+      opacity: 0,
+      scale: 1.1,
+      duration: 1.2,
+      delay: 0.2,
+      ease: 'power2.out',
+      scrollTrigger: {
+        trigger: video,
+        start: 'top 95%',
+        toggleActions: 'restart none restart none',
+        ...scrollerOption
+      }
+    });
+  }
+  // Título: fade in y desplazamiento vertical hacia arriba
+  if (title) {
+    window.gsap.from(title, {
+      opacity: 0,
+      y: -40,
+      duration: 1.2,
+      delay: 0.3,
+      ease: 'power2.out',
+      scrollTrigger: {
+        trigger: title,
+        start: 'top 95%',
+        toggleActions: 'restart none restart none',
+        ...scrollerOption
+      }
+    });
+  }
+  // Subtítulo: fade in y desplazamiento vertical hacia abajo
+  if (subtitle) {
+    window.gsap.from(subtitle, {
+      opacity: 0,
+      y: 40,
+      duration: 1.2,
+      delay: 0.5,
+      ease: 'power2.out',
+      scrollTrigger: {
+        trigger: subtitle,
+        start: 'top 95%',
+        toggleActions: 'restart none restart none',
+        ...scrollerOption
+      }
+    });
+  }
+  // Botón: fade in y scale
+  if (btn) {
+    window.gsap.from(btn, {
+      opacity: 0,
+      scale: 0.8,
+      duration: 1.2,
+      delay: 0.7,
+      ease: 'power2.out',
+      scrollTrigger: {
+        trigger: btn,
+        start: 'top 95%',
+        toggleActions: 'restart none restart none',
+        ...scrollerOption
+      }
+    });
+  }
+}
+
+// Ejecuta la animación cuando GSAP+ScrollTrigger estén listos
+function runAnimationHeroSection() {
+  const section = document.getElementById("home");
+  const video = section?.querySelector("video");
+  const title = section?.querySelector("h2");
+  const subtitle = section?.querySelector("p");
+  const btn = document.getElementById("hero-btn");
+  animateHeroSectionOnScroll({ section, video, title, subtitle, btn });
+}
+
+// Llama a la función de carga robusta y ejecuta la animación
+loadGSAPandScrollTrigger(runAnimationHeroSection);
 </script>
